@@ -721,6 +721,19 @@ body.modo-consulta .modal textarea{pointer-events:none !important;opacity:.65;}
   font-size:13px;font-family:'DM Sans',sans-serif;z-index:99999;opacity:0;pointer-events:none;
   transition:opacity .18s ease,transform .18s ease;box-shadow:0 8px 28px rgba(0,0,0,.55);}
 #toast-consulta.ver{opacity:1;transform:translateX(-50%) translateY(0);}
+.pv3-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.pv3-nome{font-weight:700;font-size:14px;color:var(--text);display:flex;align-items:center;gap:8px;flex-wrap:wrap;overflow-wrap:anywhere}
+.pv3-tag{font-size:10px;font-weight:600;color:var(--c-pendente);background:var(--c-pendente-bg);border-radius:20px;padding:2px 8px}
+.pv3-linha{display:flex;align-items:center;gap:8px;min-width:0}
+.pv3-rot{font-size:11px;color:var(--text-muted);width:44px;flex-shrink:0;text-transform:uppercase;letter-spacing:.4px}
+.pv3-val{flex:1;min-width:0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:var(--text);overflow-wrap:anywhere}
+.pv3-mini{height:32px;padding:0 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:none;color:var(--text);font-size:12px;font-family:'DM Sans',sans-serif;cursor:pointer;flex-shrink:0}
+.pv3-mini:hover{border-color:var(--gold-dark)}
+.pv3-obs{font-size:12px;color:var(--text-muted);line-height:1.4;overflow-wrap:anywhere}
+.pv3-rodape{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:2px}
+.pv3-abrir{font-size:12px;font-weight:600;color:var(--gold-dark);text-decoration:none;padding:6px 0}
+.pv3-acoes{display:flex;gap:6px}
+.pv3-meta{font-size:10px;color:var(--text-light)}
 </style>
 </head>
 <body>
@@ -808,6 +821,7 @@ body.modo-consulta .modal textarea{pointer-events:none !important;opacity:.65;}
     <button class="snav-btn" id="mt-comercial" onclick="switchMainTab('comercial');closeSidebar()">Comercial</button>
     <button class="snav-btn" id="mt-clientes" onclick="switchMainTab('clientes');closeSidebar()">Clientes</button>
     <button class="snav-btn" id="mt-milplay" onclick="switchMainTab('milplay');closeSidebar()">MilPlay</button>
+     <button class="snav-btn" id="mt-paineis-v3" onclick="switchMainTab('paineis-v3');closeSidebar()">Painéis administrativos V3</button>
     <button class="snav-btn" id="mt-cronograma" onclick="switchMainTab('cronograma');closeSidebar()">Cronograma</button>
     <button class="snav-btn" id="mt-ata" onclick="switchMainTab('ata');closeSidebar()">Painel de Atendimento</button>
     <button class="snav-btn" id="mt-implantacoes-group" onclick="toggleSubMenu('impl-sub')">Implantações <span id="arrow-impl-sub" style="margin-left:auto;font-size:10px;transition:transform .2s">&#9660;</span></button>
@@ -1569,7 +1583,7 @@ function perfilPodeOperacional(perfil){
 let MODO_CONSULTA = false;
 
 // Modulos de RH e financeiro escondidos no perfil Consulta.
-const CONSULTA_MENU_OCULTO = ['mt-orcamento','mt-distrato','mt-ferias','mt-viagem','mt-colaboradores'];
+const CONSULTA_MENU_OCULTO = ['mt-orcamento','mt-distrato','mt-ferias','mt-viagem','mt-colaboradores','mt-paineis-v3'];
 
 // Casa o texto visivel dos botoes de acao. Filtros, buscas, abas, exportacoes,
 // Sincronizar, Refresh, Fechar, Cancelar e Sair ficam liberados de proposito.
@@ -2073,7 +2087,7 @@ function verificarV2Popup(){}
 function fecharV2Popup(){ setTimeout(verificarNotificacoesFerias,500); }
 // ===================== BARRA DE ABAS (estilo Chrome) =====================
 const TAB_LABELS = {
-  pipeline:'Pipeline', milplay:'MilPlay', 'vistoria-remota':'Vistoria remota', 'orcamentos-salvos':'Orçamentos salvos', 'entrega-material':'Entrega de material', 'transferencia-material':'Transferência de material', vistoria:'Instalação', 'vistoria-preventiva':'Preventiva', 'prev-overview':'Overview', 'prev-emails':'E-mails ao cliente', 'prev-painel':'Painel de preventivas', 'prev-plano':'Plano do mês', 'prev-regras':'Regras dos clientes', operadoras:'Operadoras', 'itens-locados':'Itens Locados', 'gestao-sky':'Gestão Sky', agenda:'Agenda', dashboard:'Dashboard',
+  pipeline:'Pipeline', milplay:'MilPlay', 'paineis-v3':'Painéis administrativos V3', 'vistoria-remota':'Vistoria remota', 'orcamentos-salvos':'Orçamentos salvos', 'entrega-material':'Entrega de material', 'transferencia-material':'Transferência de material', vistoria:'Instalação', 'vistoria-preventiva':'Preventiva', 'prev-overview':'Overview', 'prev-emails':'E-mails ao cliente', 'prev-painel':'Painel de preventivas', 'prev-plano':'Plano do mês', 'prev-regras':'Regras dos clientes', operadoras:'Operadoras', 'itens-locados':'Itens Locados', 'gestao-sky':'Gestão Sky', agenda:'Agenda', dashboard:'Dashboard',
   comercial:'Comercial', clientes:'Clientes', cronograma:'Cronograma', ata:'Painel de Atendimento',
   orcamento:'Orçamento', distrato:'Distrato', implantacoes:'Implantações', montagem:'Montagem',
   requisicoes:'Requisições', ferias:'Férias', viagem:'Viagem', poc:'PoC',
@@ -3870,12 +3884,12 @@ function switchMainTab(t){
   if(t==='vistoria-preventiva') vistoriaFiltroTipo='preventiva';
   const paginaReal = (t==='vistoria-preventiva') ? 'vistoria' : t;
 
-  ['pipeline','vistoria','vistoria-remota','prev-overview','prev-emails','prev-painel','prev-plano','prev-regras','agenda','dashboard','comercial','clientes','milplay','cronograma','ata','orcamento','orcamentos-salvos','distrato','implantacoes','montagem','requisicoes','entrega-material','transferencia-material','ferias','viagem','poc','estoque','arm-cadastro','arm-interno','arm-externo','rastreio-correios','rastreio-jamef','os','checklist-impl','os-relatorio','colaboradores','escala-sac','escala-tecnico','escala-n2','consulta-cnpj','operadoras','itens-locados','gestao-sky','frota'].forEach(tab=>{
+  ['pipeline','vistoria','vistoria-remota','prev-overview','prev-emails','prev-painel','prev-plano','prev-regras','agenda','dashboard','comercial','clientes','milplay','paineis-v3','cronograma','ata','orcamento','orcamentos-salvos','distrato','implantacoes','montagem','requisicoes','entrega-material','transferencia-material','ferias','viagem','poc','estoque','arm-cadastro','arm-interno','arm-externo','rastreio-correios','rastreio-jamef','os','checklist-impl','os-relatorio','colaboradores','escala-sac','escala-tecnico','escala-n2','consulta-cnpj','operadoras','itens-locados','gestao-sky','frota'].forEach(tab=>{
     const page = document.getElementById('page-'+tab);
     if(page) page.style.display=(tab===paginaReal)?'block':'none';
   });
   // destaque dos submenus de vistoria é controlado por filtrarVistoriaTipo; demais botões:
-  ['pipeline','vistoria-remota','prev-overview','prev-emails','prev-painel','prev-plano','prev-regras','agenda','dashboard','comercial','clientes','milplay','cronograma','ata','orcamento','orcamentos-salvos','distrato','implantacoes','montagem','requisicoes','entrega-material','transferencia-material','ferias','viagem','poc','estoque','arm-cadastro','arm-interno','arm-externo','rastreio-correios','rastreio-jamef','os','checklist-impl','os-relatorio','colaboradores','escala-sac','escala-tecnico','escala-n2','consulta-cnpj','operadoras','itens-locados','gestao-sky','frota'].forEach(tab=>{
+  ['pipeline','vistoria-remota','prev-overview','prev-emails','prev-painel','prev-plano','prev-regras','agenda','dashboard','comercial','clientes','milplay','paineis-v3','cronograma','ata','orcamento','orcamentos-salvos','distrato','implantacoes','montagem','requisicoes','entrega-material','transferencia-material','ferias','viagem','poc','estoque','arm-cadastro','arm-interno','arm-externo','rastreio-correios','rastreio-jamef','os','checklist-impl','os-relatorio','colaboradores','escala-sac','escala-tecnico','escala-n2','consulta-cnpj','operadoras','itens-locados','gestao-sky','frota'].forEach(tab=>{
     const btn = document.getElementById('mt-'+tab);
     if(btn) btn.className='snav-btn'+(t===tab?' active':'');
   });
@@ -3894,6 +3908,7 @@ function switchMainTab(t){
   if(t==='montagem')_cargaAba('montagem',loadMontagem);
   if(t==='requisicoes')renderRequisicoes();
   if(t==='milplay')iniciarMilPlay();
+  if(t==='paineis-v3')iniciarPaineisV3();
   if(t==='vistoria-remota')iniciarVistoriaRemota();
   if(t==='prev-plano')iniciarPrevPlano();
   if(t==='prev-regras')iniciarPrevRegras();
@@ -6612,6 +6627,183 @@ function popularDatalistClientes(){
 let milplayLista=[];
 let milplayClienteAtual=null;
 let milplayAba='cliente', milplayPodeGerir=false, milplayPermTs=0, milplayPermUser='', mpTipoNovo='cliente';
+let pv3Dados=[], pv3Pode=false, pv3LinkPadrao='https://daspi.blincast.app.br/login', pv3Timers={};
+function pv3Norm(t){ return String(t==null?'':t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim(); }
+function pv3LinkSeguro(u){ return /^https?:\/\/[^\s<>"']+$/i.test(String(u||'')); }
+function pv3Aviso(msg,erro){
+  const d=document.createElement('div');
+  d.className='pv3-aviso';
+  d.textContent=msg;
+  d.style.cssText='position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:'+(erro?'#a32d2d':'#111')+';color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;z-index:3000;max-width:90vw;text-align:center;';
+  document.body.appendChild(d);
+  setTimeout(function(){ d.remove(); },2600);
+}
+async function pv3Chamar(action,corpo){
+  const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({token:getToken(),action:action},corpo||{}))});
+  return await r.json();
+}
+async function iniciarPaineisV3(){
+  const s=document.getElementById('pv3-sync');
+  if(s) s.textContent='Carregando...';
+  try{
+    const r=await fetch(API+'?token='+encodeURIComponent(getToken())+'&action=getPaineisV3');
+    const d=await r.json();
+    if(!d||!d.ok) throw new Error((d&&d.error)||'erro');
+    pv3Dados=Array.isArray(d.paineis)?d.paineis:[];
+    pv3Pode=!!d.podeEditar;
+    if(d.linkPadrao&&pv3LinkSeguro(d.linkPadrao)) pv3LinkPadrao=d.linkPadrao;
+    const l=document.getElementById('pv3-link-padrao'); if(l) l.href=pv3LinkPadrao;
+    const b=document.getElementById('pv3-btn-novo'); if(b) b.style.display=pv3Pode?'':'none';
+    if(s) s.textContent='';
+    pv3Render();
+  }catch(e){
+    if(s) s.textContent='';
+    document.getElementById('pv3-lista').innerHTML='<div style="grid-column:1/-1;padding:24px;text-align:center;color:var(--text-muted);font-size:13px;">Não foi possível carregar os painéis. Tente novamente.</div>';
+    document.getElementById('pv3-contagem').textContent='';
+  }
+}
+function pv3Cartao(p){
+  const semAcesso=!p.login&&!p.temSenha;
+  const link=pv3LinkSeguro(p.link)?p.link:pv3LinkPadrao;
+  const id=vfEsc(p.id);
+  return '<div class="pv3-card" data-id="'+id+'">'
+    +'<div class="pv3-nome">'+vfEsc(p.nome)+(semAcesso?'<span class="pv3-tag">Sem acesso cadastrado</span>':'')+'</div>'
+    +'<div class="pv3-linha"><span class="pv3-rot">Login</span><span class="pv3-val" data-campo="login">'+(p.login?vfEsc(p.login):'—')+'</span>'+(p.login?'<button class="pv3-mini" data-acao="copiar-login" data-id="'+id+'">Copiar</button>':'')+'</div>'
+    +'<div class="pv3-linha"><span class="pv3-rot">Senha</span><span class="pv3-val" data-campo="senha">'+(p.temSenha?'••••••':'—')+'</span>'+(p.temSenha?'<button class="pv3-mini" data-acao="mostrar-senha" data-id="'+id+'">Mostrar</button><button class="pv3-mini" data-acao="copiar-senha" data-id="'+id+'">Copiar</button>':'')+'</div>'
+    +(p.obs?'<div class="pv3-obs">'+vfEsc(p.obs)+'</div>':'')
+    +'<div class="pv3-rodape"><a class="pv3-abrir" href="'+vfEsc(link)+'" target="_blank" rel="noopener noreferrer">Abrir painel ↗</a>'
+    +(pv3Pode?'<span class="pv3-acoes"><button class="mp-btn-acao" data-acao="editar" data-id="'+id+'">Editar</button><button class="mp-btn-acao perigo" data-acao="excluir" data-id="'+id+'">Excluir</button></span>':'')+'</div>'
+    +(p.atualizado_em?'<div class="pv3-meta">Atualizado em '+vfEsc(p.atualizado_em)+(p.atualizado_por?' por '+vfEsc(p.atualizado_por):'')+'</div>':'')
+    +'</div>';
+}
+function pv3Render(){
+  const lista=document.getElementById('pv3-lista'); if(!lista) return;
+  const q=pv3Norm(document.getElementById('pv3-busca').value);
+  const itens=pv3Dados.filter(function(p){ return !q||pv3Norm(p.nome+' '+p.login+' '+p.obs).indexOf(q)>=0; });
+  document.getElementById('pv3-contagem').textContent=q?(itens.length+' de '+pv3Dados.length+' painéis'):(pv3Dados.length+(pv3Dados.length===1?' painel':' painéis'));
+  lista.innerHTML=itens.length?itens.map(pv3Cartao).join(''):'<div style="grid-column:1/-1;padding:24px;text-align:center;color:var(--text-muted);font-size:13px;">Nenhum painel encontrado.</div>';
+}
+document.addEventListener('click',function(ev){
+  const b=ev.target&&ev.target.closest?ev.target.closest('#page-paineis-v3 [data-acao]'):null;
+  if(!b) return;
+  const id=b.getAttribute('data-id'), ac=b.getAttribute('data-acao');
+  if(ac==='mostrar-senha') pv3MostrarSenha(id,b);
+  else if(ac==='copiar-login') pv3CopiarLogin(id);
+  else if(ac==='copiar-senha') pv3CopiarSenha(id,b);
+  else if(ac==='editar') pv3AbrirEditar(id);
+  else if(ac==='excluir') pv3Excluir(id);
+});
+function pv3OcultarSenha(id,card){
+  clearTimeout(pv3Timers[id]);
+  if(!card) return;
+  const val=card.querySelector('[data-campo="senha"]'), btn=card.querySelector('[data-acao="mostrar-senha"]');
+  if(val) val.textContent='••••••';
+  if(btn){ btn.textContent='Mostrar'; btn.removeAttribute('data-aberto'); }
+}
+async function pv3MostrarSenha(id,btn){
+  const card=btn.closest('.pv3-card');
+  if(btn.getAttribute('data-aberto')==='1'){ pv3OcultarSenha(id,card); return; }
+  btn.disabled=true;
+  try{
+    const d=await pv3Chamar('paineisV3Senha',{id:id});
+    if(!d.ok) throw new Error(d.error||'Não foi possível mostrar a senha.');
+    card.querySelector('[data-campo="senha"]').textContent=d.senha||'—';
+    btn.textContent='Ocultar'; btn.setAttribute('data-aberto','1');
+    clearTimeout(pv3Timers[id]);
+    pv3Timers[id]=setTimeout(function(){ pv3OcultarSenha(id,card); },15000);
+  }catch(e){ pv3Aviso((e&&e.message)||'Não foi possível mostrar a senha.',true); }
+  btn.disabled=false;
+}
+async function pv3Copiar(texto){
+  try{
+    if(navigator.clipboard&&window.isSecureContext){ await navigator.clipboard.writeText(texto); return true; }
+    const t=document.createElement('textarea');
+    t.value=texto; t.style.cssText='position:fixed;opacity:0;top:0;left:0;';
+    document.body.appendChild(t); t.select();
+    const ok=document.execCommand('copy'); t.remove();
+    return !!ok;
+  }catch(e){ return false; }
+}
+async function pv3CopiarLogin(id){
+  const p=pv3Dados.find(function(x){ return String(x.id)===String(id); });
+  if(!p||!p.login) return;
+  if(await pv3Copiar(p.login)) pv3Aviso('Login copiado');
+  else pv3Aviso('Não foi possível copiar. Selecione o texto e copie manualmente.',true);
+}
+async function pv3CopiarSenha(id,btn){
+  try{
+    const d=await pv3Chamar('paineisV3Senha',{id:id});
+    if(!d.ok||!d.senha) throw new Error(d.error||'Este painel não tem senha cadastrada.');
+    if(await pv3Copiar(d.senha)){ pv3Aviso('Senha copiada'); return; }
+    const card=btn&&btn.closest('.pv3-card');
+    if(card){
+      card.querySelector('[data-campo="senha"]').textContent=d.senha;
+      const m=card.querySelector('[data-acao="mostrar-senha"]'); if(m){ m.textContent='Ocultar'; m.setAttribute('data-aberto','1'); }
+      clearTimeout(pv3Timers[id]);
+      pv3Timers[id]=setTimeout(function(){ pv3OcultarSenha(id,card); },15000);
+    }
+    pv3Aviso('Não foi possível copiar sozinho. A senha foi mostrada, copie manualmente.',true);
+  }catch(e){ pv3Aviso((e&&e.message)||'Não foi possível copiar a senha.',true); }
+}
+function pv3PrepararModal(p){
+  document.getElementById('pv3-modal-titulo').textContent=p?'Editar painel':'Adicionar painel';
+  document.getElementById('pv3-id').value=p?p.id:'';
+  document.getElementById('pv3-nome').value=p?p.nome:'';
+  document.getElementById('pv3-login').value=p?p.login:'';
+  const s=document.getElementById('pv3-senha');
+  s.value=''; s.type='password';
+  s.placeholder=p?(p.temSenha?'Deixe em branco para manter a atual':'Sem senha cadastrada'):'';
+  document.getElementById('pv3-ver-atual').style.display=(p&&p.temSenha)?'':'none';
+  document.getElementById('pv3-limpar-wrap').style.display=(p&&p.temSenha)?'':'none';
+  document.getElementById('pv3-limpar').checked=false;
+  document.getElementById('pv3-link').value=p?p.link:'';
+  document.getElementById('pv3-obs').value=p?p.obs:'';
+  document.getElementById('pv3-erro').textContent='';
+  document.getElementById('pv3-modal').style.display='flex';
+  document.getElementById('pv3-nome').focus();
+}
+function pv3AbrirNovo(){ if(pv3Pode) pv3PrepararModal(null); }
+function pv3AbrirEditar(id){
+  const p=pv3Dados.find(function(x){ return String(x.id)===String(id); });
+  if(p&&pv3Pode) pv3PrepararModal(p);
+}
+function pv3FecharModal(){ document.getElementById('pv3-modal').style.display='none'; }
+async function pv3VerSenhaAtual(){
+  const id=document.getElementById('pv3-id').value;
+  if(!id) return;
+  try{
+    const d=await pv3Chamar('paineisV3Senha',{id:id});
+    if(!d.ok) throw new Error(d.error||'Não foi possível buscar a senha.');
+    const s=document.getElementById('pv3-senha');
+    s.value=d.senha||''; s.type='text';
+  }catch(e){ document.getElementById('pv3-erro').textContent=(e&&e.message)||'Não foi possível buscar a senha.'; }
+}
+async function pv3Salvar(){
+  const erro=document.getElementById('pv3-erro'), btn=document.getElementById('pv3-salvar-btn');
+  const id=document.getElementById('pv3-id').value;
+  const corpo={nome:document.getElementById('pv3-nome').value.trim(),login:document.getElementById('pv3-login').value,senha:document.getElementById('pv3-senha').value,link:document.getElementById('pv3-link').value,obs:document.getElementById('pv3-obs').value};
+  if(id) corpo.id=id;
+  if(document.getElementById('pv3-limpar').checked) corpo.limparSenha=true;
+  erro.textContent='';
+  if(!corpo.nome){ erro.textContent='Informe o nome do painel.'; return; }
+  btn.disabled=true; btn.textContent='Salvando...';
+  try{
+    const d=await pv3Chamar('paineisV3Salvar',corpo);
+    if(d.ok){ pv3FecharModal(); pv3Aviso('Painel salvo'); await iniciarPaineisV3(); }
+    else erro.textContent=d.error||'Não foi possível salvar.';
+  }catch(e){ erro.textContent='Erro de conexão. Tente novamente.'; }
+  btn.disabled=false; btn.textContent='Salvar';
+}
+async function pv3Excluir(id){
+  const p=pv3Dados.find(function(x){ return String(x.id)===String(id); });
+  if(!p||!pv3Pode) return;
+  if(!confirm('Excluir o painel "'+p.nome+'"? Uma cópia fica guardada para recuperar se precisar.')) return;
+  try{
+    const d=await pv3Chamar('paineisV3Excluir',{id:id});
+    if(d.ok){ pv3Aviso('Painel excluído'); await iniciarPaineisV3(); }
+    else pv3Aviso(d.error||'Não foi possível excluir.',true);
+  }catch(e){ pv3Aviso('Erro de conexão. Tente novamente.',true); }
+}
 function iniciarMilPlay(){
   milplayClienteAtual=null;
   const vd=document.getElementById('mp-view-detalhe'); if(vd) vd.style.display='none';
@@ -7766,6 +7958,7 @@ const TABS_OPERACIONAL = [
   {id:'dashboard', label:'Dashboard'},
   {id:'comercial', label:'Comercial'},
   {id:'clientes', label:'Clientes'},
+  {id:'paineis-v3', label:'Painéis administrativos V3'},
   {id:'cronograma', label:'Cronograma'},
   {id:'ata', label:'Painel de Atendimento'},
   {id:'orcamento', label:'Orçamento'},
@@ -14882,6 +15075,40 @@ async function estEnviarEmail(reg){
   </div>
 </div>
 
+<div id="page-paineis-v3" class="main" style="display:none">
+  <div class="pipeline-header" style="display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:10px;">
+    <div><h2 style="font-size:18px;font-weight:700;color:var(--text)">Painéis administrativos V3</h2><span class="dash-sync" id="pv3-sync"></span></div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+      <button id="pv3-btn-novo" class="btn-new-project" data-gerundio-proprio onclick="pv3AbrirNovo()" style="display:none">+ Adicionar painel</button>
+    </div>
+  </div>
+  <a id="pv3-link-padrao" href="https://daspi.blincast.app.br/login" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 20px 0;padding:10px 16px;background:rgba(245,184,0,.08);border:1px solid rgba(245,184,0,.35);border-radius:var(--radius-sm);text-decoration:none;color:var(--text);font-size:13px;">
+    <span>🔗 Painel administrativo V3 <span style="font-family:monospace;">daspi.blincast.app.br</span></span>
+    <span style="color:var(--gold-dark);font-weight:700;white-space:nowrap;">Abrir ↗</span>
+  </a>
+  <div style="padding:12px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+    <input id="pv3-busca" type="text" placeholder="Buscar painel, login ou observação..." oninput="pv3Render()" autocomplete="off" style="width:100%;max-width:400px;height:34px;padding:0 10px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;font-family:'DM Sans',sans-serif;">
+    <span id="pv3-contagem" style="font-size:12px;color:var(--text-muted);"></span>
+  </div>
+  <div id="pv3-lista" style="padding:16px 20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px;"></div>
+</div>
+<div class="modal-overlay" id="pv3-modal" style="display:none" onclick="if(event.target===this)pv3FecharModal()">
+  <div class="modal" style="max-width:520px;max-height:90vh;overflow-y:auto;">
+    <h3 id="pv3-modal-titulo">Adicionar painel</h3>
+    <input type="hidden" id="pv3-id">
+    <div class="modal-field"><label>Nome do painel *</label><input type="text" id="pv3-nome" maxlength="120" autocomplete="off"></div>
+    <div class="modal-field"><label>Login</label><input type="text" id="pv3-login" maxlength="200" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
+    <div class="modal-field"><label>Senha</label>
+      <div style="display:flex;gap:8px;"><input type="password" id="pv3-senha" maxlength="200" autocomplete="new-password" autocapitalize="none" spellcheck="false" style="flex:1;min-width:0;"><button type="button" class="mp-btn-acao" id="pv3-ver-atual" onclick="pv3VerSenhaAtual()" style="display:none;white-space:nowrap;">Mostrar atual</button></div>
+    </div>
+    <div class="modal-field" id="pv3-limpar-wrap" style="display:none"><label style="display:flex;gap:6px;align-items:center;cursor:pointer;"><input type="checkbox" id="pv3-limpar"> Remover a senha deste painel</label></div>
+    <div class="modal-field"><label>Link do painel (em branco usa o padrão)</label><input type="text" id="pv3-link" maxlength="500" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="https://"></div>
+    <div class="modal-field"><label>Observações</label><textarea id="pv3-obs" rows="3" maxlength="500" style="width:100%;box-sizing:border-box;"></textarea></div>
+    <div id="pv3-erro" style="color:#b8321f;font-size:12px;min-height:16px;margin-bottom:8px;"></div>
+    <div class="modal-actions"><button class="modal-btn" onclick="pv3FecharModal()">Cancelar</button><button class="modal-btn primary" id="pv3-salvar-btn" data-gerundio-proprio onclick="pv3Salvar()">Salvar</button></div>
+  </div>
+</div>
+
 <div id="page-milplay" class="main" style="display:none">
   <div class="pipeline-header" style="display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:10px;">
     <div><h2 style="font-size:18px;font-weight:700;color:var(--text)">MilPlay</h2><span class="dash-sync" id="mp-sync"></span></div>
@@ -19981,6 +20208,7 @@ async function vrConcluir(){
     btn.textContent='Concluída';
     document.getElementById('vr-btn-concluir').style.display='none';
     renderVrLista();
+ try{ if(typeof pvCarregarFaixa==='function') pvCarregarFaixa(); }catch(e){}
  try{ vrOferecerEmail(v); }catch(e){}
   }catch(e){ alert('Não foi possível concluir: '+e.message); btn.disabled=false; btn.textContent='Concluir vistoria'; }
 }
